@@ -52,15 +52,11 @@ Can use coolors.co to generate a 5th color that fits into the palette:
     display: flex;
     list-style: none;
     padding-left: 0;
+    gap: 2rem;
     /* top right bottom left */
     /*padding: 10px 10px 10px 0px;*/
     /*background: #dddddd;*/
     /*width: fit-content;*/
-}
-
-.navLinkItem {
-    /*padding-left: 2rem;*/
-    padding-right: 2rem;
 }
 
 .navLinkText {

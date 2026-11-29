@@ -7,7 +7,6 @@ import {
   button,
   container,
   navLinks,
-  navLinkItem,
   navLinkText,
   siteHeading,
   siteTitle,
@@ -71,10 +70,10 @@ const Layout = ({ children }) => {
 
         <nav>
           <ul className={navLinks}>
-            <li className={navLinkItem}><a href="/" className={navLinkText} aria-current={current('/')}>Home</a></li>
-            <li className={navLinkItem}><a href="/random" data-shuffle-key="random" className={[navLinkText, button].join(" ")} title="Random Quartet">Quartet 🔀</a></li>
-            <li className={navLinkItem}><a href="/random-composer" data-shuffle-key="random-composer" className={[navLinkText, button].join(" ")} title="Random Composer">Composer 🔀</a></li>
-            <li className={navLinkItem}><a href="/about" className={navLinkText} aria-current={current('/about')}>About</a></li>
+            <li><a href="/" className={navLinkText} aria-current={current('/')}>Home</a></li>
+            <li><a href="/random" data-shuffle-key="random" className={[navLinkText, button].join(" ")} title="Random Quartet">Quartet 🔀</a></li>
+            <li><a href="/random-composer" data-shuffle-key="random-composer" className={[navLinkText, button].join(" ")} title="Random Composer">Composer 🔀</a></li>
+            <li><a href="/about" className={navLinkText} aria-current={current('/about')}>About</a></li>
           </ul>
         </nav>
       </header>
