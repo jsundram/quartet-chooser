@@ -1,17 +1,20 @@
 @media screen and (min-width: 1200px) {
+    /* Six 200px cells need 1200px, but the container starts 10% in, so fixed
+       cells overflowed every viewport from 1200 to ~1340px (iPad Pro, small
+       laptops). 14vw keeps 6 cells + the margin under 100vw until they reach
+       full size at 1429px. */
     .wrapper {
+        --cell: min(200px, 14vw);
         display: grid;
-        grid-template-columns: repeat(6, 1fr);
-        width: 100%;
+        grid-template-columns: repeat(6, var(--cell));
     }
 
     .composer_box {
-        width: 200px;
-        padding: auto;
+        width: var(--cell);
     }
 
     .image {
-        height: 200px;
+        height: var(--cell);
         max-width: 100%;
     }
 
