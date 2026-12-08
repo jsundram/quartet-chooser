@@ -4,6 +4,7 @@
 # dependencies = [
 #   "spotipy",
 #   "python-dotenv",
+#   "requests",
 # ]
 # ///
 """
@@ -67,10 +68,13 @@ import sys
 import unicodedata
 from pathlib import Path
 
+import requests
 import spotipy
 from dotenv import load_dotenv
+from requests.adapters import HTTPAdapter
 from spotipy.cache_handler import MemoryCacheHandler
 from spotipy.oauth2 import SpotifyClientCredentials
+from urllib3.util.retry import Retry
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from update import GIDS, get_sheet_contents  # noqa: E402
@@ -127,10 +131,31 @@ def sheet():
     return works, movements, missing, chosen
 
 
+class SpotifyRetry(Retry):
+    """Give up on a long rate limit rather than sleep through it.
+
+    A retry resends the same access token, which lasts an hour, so a long wait ends in a 401
+    anyway: it once slept five hours to do that. Spotify's ordinary 429s ask for seconds; one that
+    asks for more than a minute is a penalty, and the next week's run is the time to try again."""
+    MAX_WAIT = 60
+
+    def sleep_for_retry(self, response):
+        wait = self.get_retry_after(response)
+        if wait and wait > self.MAX_WAIT:
+            raise RuntimeError(f'Spotify rate limit: asked to wait {wait / 3600:.1f} hours')
+        return super().sleep_for_retry(response)
+
+
 def spotify():
     load_dotenv(ROOT / '.env')
     creds = SpotifyClientCredentials(cache_handler=MemoryCacheHandler())
-    return spotipy.Spotify(auth_manager=creds, retries=10, status_forcelist=(429, 500, 502, 503, 504))
+    # spotipy's own session never retries a read timeout (it sets read=False), so one slow
+    # response used to end the run; this one retries those too.
+    retry = SpotifyRetry(total=10, read=5, backoff_factor=1, allowed_methods={'GET'},
+                         status_forcelist=(429, 500, 502, 503, 504))
+    session = requests.Session()
+    session.mount('https://', HTTPAdapter(max_retries=retry))
+    return spotipy.Spotify(auth_manager=creds, requests_session=session, requests_timeout=15)
 
 
 def pages(sp, r):
