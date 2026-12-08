@@ -12,6 +12,7 @@ on:
 permissions:
   contents: write
   issues: write
+  actions: read  # to download the last run's album cache
 
 # two runs at once would both push the record and file the same issues
 concurrency:
@@ -23,23 +24,32 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
-      # album track lists don't change, so a run only fetches albums it hasn't
-      # seen. Saved even when a later step fails: otherwise a failing recall
-      # check would refetch all ~5,000 albums every week.
-      - uses: actions/cache/restore@v6
-        with:
-          path: .cache/spotify
-          key: spotify-${{ github.run_id }}
-          restore-keys: spotify-
+      # Album track lists don't change, so a run only fetches albums it hasn't
+      # seen. The cache is kept as an artifact, not with actions/cache: GitHub
+      # drops a cache nobody has read for 7 days, and weekly runs that start a
+      # few hours late (they do) found it gone. An artifact lasts 90 days.
+      - name: restore the album cache
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=spotify-albums&per_page=100" \
+            --jq '[.artifacts[] | select(.expired | not)] | max_by(.created_at) | .workflow_run.id // empty')
+          [ -n "$id" ] || { echo "no album cache: fetching every album"; exit 0; }
+          gh run download "$id" --name spotify-albums --dir .cache/spotify
+        env:
+          GH_TOKEN: ${{ github.token }}
       - run: uv run scripts/find_recordings.py --issues "$RUNNER_TEMP/issues.json" --lost "$RUNNER_TEMP/lost.md"
         env:
           SPOTIPY_CLIENT_ID: ${{ secrets.SPOTIPY_CLIENT_ID }}
           SPOTIPY_CLIENT_SECRET: ${{ secrets.SPOTIPY_CLIENT_SECRET }}
-      - uses: actions/cache/save@v6
+      # Saved even when a step fails: otherwise a failing recall check would
+      # refetch all ~5,000 albums every week.
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
-          path: .cache/spotify
-          key: spotify-${{ github.run_id }}
+          name: spotify-albums
+          path: .cache/spotify/
+          include-hidden-files: true  # everything under .cache counts as hidden
+          if-no-files-found: ignore
+          retention-days: 90
       # Issues before the commit: a recording in the committed record is never
       # new again, so if filing failed after the commit its notification would
       # be lost. This way round, the worst case is a duplicate. Gone-recording
