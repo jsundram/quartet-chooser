@@ -24,7 +24,7 @@ const AboutPage = () => {
             </p>
 
             <p>
-                Deciding on the {work_count} quartets presented here as "standard" rep is certainly a matter of opinion; I've biased towards music that lots of people I know tend to have. You can check out <a href="http://viz.runningwithdata.com/quartet_composers/">this (old) visualization I made of String Quartet Composers</a>, showing how prolific and familiar different composers are to get a sense of who is getting left out.
+                Deciding on the {work_count} quartets presented here as "standard" rep is certainly a matter of opinion; I've biased towards music that lots of people I know tend to have. You can check out <a href="https://jsundram.github.io/quartet-composers/">this visualization I made of String Quartet Composers</a>, showing how prolific and familiar different composers are to get a sense of who is getting left out.
             </p>
 
             <p>
