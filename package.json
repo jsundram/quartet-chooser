@@ -23,7 +23,7 @@
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "svgo": "4.1.0",
-    "svgpath": "2.6.0"
+    "svgpath": "2.7.3"
   },
   "overrides": {
     "css-what": "^8.1.0"
